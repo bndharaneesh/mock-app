@@ -6,7 +6,7 @@ on:
       - main
     paths:
       - 'apk/Source-Code/**'
-      - '.github/workflows/build-apk.yml'
+      - '.github/workflows/main.yml'
   workflow_dispatch:
 
 permissions:
@@ -15,10 +15,6 @@ permissions:
 jobs:
   build-android:
     runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: apk/Source-Code
 
     steps:
       - name: Checkout repository
@@ -35,22 +31,25 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install project dependencies
+      - name: Install dependencies
+        working-directory: apk/Source-Code
         run: npm install
 
-      - name: Build Angular application
+      - name: Build Angular
+        working-directory: apk/Source-Code
         run: npm run build
 
-      - name: Sync Android project
+      - name: Sync Capacitor
+        working-directory: apk/Source-Code
         run: npx cap sync android
 
       - name: Build APK
+        working-directory: apk/Source-Code/android
         run: |
-          chmod +x android/gradlew
-          cd android
+          chmod +x gradlew
           ./gradlew assembleDebug
 
       - name: Upload APK
